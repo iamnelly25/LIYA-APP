@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@source '../app';
+@source '../components';
+@source '../lib';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #0b0b0d;
+  --foreground: #ffffff;
+  --card: #180d12;
+  --card-foreground: #ffffff;
+  --popover: #180d12;
+  --popover-foreground: #ffffff;
+  --primary: #e11d48;
+  --primary-foreground: #ffffff;
+  --secondary: #1d1a20;
+  --secondary-foreground: #ffc2d1;
+  --muted: #1d1a20;
+  --muted-foreground: #ffc2d1;
+  --accent: #ff8fa3;
+  --accent-foreground: #0b0b0d;
+  --blush: #ffc2d1;
+  --destructive: #e11d48;
+  --border: rgba(255, 143, 163, 0.16);
+  --input: rgba(255, 143, 163, 0.22);
+  --ring: #ff8fa3;
+  --radius: 1rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), 'Geist Fallback', system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-blush: var(--blush);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: rgba(225, 29, 72, 0.45);
+    color: #ffffff;
+  }
+}
