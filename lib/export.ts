@@ -3,7 +3,7 @@ import { type Answers, WRITTEN_QUESTIONS, YES_NO_QUESTIONS } from './questions'
 const formatChoice = (c: 'yes' | 'no' | null) => (c === 'yes' ? 'Yes' : c === 'no' ? 'No' : '\u2014')
 
 export function buildPlainText(answers: Answers): string {
-  const lines: string[] = ['For Liya \u2014 Clarity answers', '']
+  const lines: string[] = ['For Liya', '']
   lines.push('PART 1: YES / NO QUESTIONS', '')
   YES_NO_QUESTIONS.forEach((q, i) => {
     const a = answers.yesNo[i]
@@ -61,8 +61,7 @@ export async function downloadPdf(answers: Answers) {
   const rose: [number, number, number] = [225, 29, 72]
   const muted: [number, number, number] = [110, 96, 102]
 
-  write('For Liya', { size: 24, bold: true, color: rose, gap: 2 })
-  write('Clarity answers', { size: 12, color: muted, gap: 6 })
+  write('For Liya', { size: 24, bold: true, color: rose, gap: 6 })
   rule()
 
   write('Part 1 \u2014 Yes / No questions', { size: 14, bold: true, color: rose, gap: 8 })

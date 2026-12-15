@@ -23,7 +23,6 @@ export function Welcome({ hasProgress, onStart, onRestart }: Props) {
         </div>
 
         <header className="flex flex-col items-center gap-3 text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.25em] text-accent">A quiet space</p>
           <h1 className="font-serif text-5xl font-medium text-balance text-foreground">
             For Liya <span aria-hidden="true">🧸</span>
           </h1>
@@ -31,16 +30,9 @@ export function Welcome({ hasProgress, onStart, onRestart }: Props) {
 
         <section className="flex flex-col gap-4 rounded-xl border bg-card p-6 text-base leading-relaxed text-muted-foreground">
           <p className="text-pretty">
-            This is a low-pressure space for honest clarity between us as coworkers. No guessing, no
-            looping in uncertainty.
-          </p>
-          <p className="text-pretty">
-            It covers communication gaps, mixed signals, boundaries, and anything that might have
-            been misread or overthought. Answer at your own pace&mdash;your progress saves on this
-            device as you go.
-          </p>
-          <p className="text-pretty text-blush">
-            There are no wrong answers. Just honest ones.
+            This is a low-pressure space for honest clarity between coworkers&mdash;covering
+            communication gaps, mixed signals, boundaries, and anything that might have been misread
+            or overthought&mdash;so there&apos;s no guessing or looping in uncertainty.
           </p>
         </section>
 

@@ -53,7 +53,6 @@ export function YesNoStep({ index, answer, onChoice, onExplanation }: Props) {
           value={answer.explanation}
           onChange={(e) => onExplanation(e.target.value)}
           rows={5}
-          placeholder="A few honest words..."
           className="w-full resize-y rounded-lg border bg-background p-4 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:outline-none"
         />
       </div>

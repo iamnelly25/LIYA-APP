@@ -58,21 +58,14 @@ export function Summary({ answers, onEdit, onHome, onBack }: Props) {
       <div className="flex w-full max-w-md flex-col gap-6 animate-in fade-in duration-500">
         <TopBar onBack={onBack} onHome={onHome} />
 
-        <header className="flex flex-col gap-2">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">All done</p>
-          <h1 className="font-serif text-3xl font-medium text-balance">
-            Thank you, Liya <span aria-hidden="true">🧸</span>
-          </h1>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Review everything below. Tap Edit on anything you want to change.
-          </p>
-        </header>
+        <h1 className="font-serif text-3xl font-medium text-balance">
+          Summary <span aria-hidden="true">🧸</span>
+        </h1>
 
         <div className="flex items-start gap-3 rounded-xl border border-accent/40 bg-primary/10 p-4">
           <FileText className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
           <p className="text-sm leading-relaxed text-blush">
-            <strong className="font-semibold text-foreground">Next step:</strong> download your answers as a
-            PDF, then send that PDF to me directly.
+            Download your answers as a PDF and send the PDF directly.
           </p>
         </div>
 
