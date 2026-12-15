@@ -19,7 +19,7 @@ export function WrittenStep({ index, value, onChange }: Props) {
         rows={8}
         required
         placeholder="Write freely here..."
-        className="w-full resize-y rounded-lg border bg-background p-4 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:outline-none"
+        className="w-full resize-y rounded-lg border border-accent/50 bg-background p-4 text-base leading-relaxed text-foreground placeholder:text-blush/50 focus:border-accent focus:outline-none"
       />
     </>
   )

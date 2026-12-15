@@ -1,9 +1,18 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, Copy, Download, FileText, Loader2, PencilLine } from 'lucide-react'
-import { buildPlainText, copyToClipboard, downloadPdf } from '@/lib/export'
-import { type Answers, FINAL_STEP, WRITTEN_QUESTIONS, YES_NO_COUNT, YES_NO_QUESTIONS } from '@/lib/questions'
+import { Check, Copy, Download, Loader2, PencilLine } from 'lucide-react'
+import { buildPlainText, copyToClipboard, downloadPdf, printFallback } from '@/lib/export'
+import {
+  type Answers,
+  FINAL_QUESTION,
+  FINAL_STEP,
+  WARMUP_QUESTIONS,
+  WRITTEN_QUESTIONS,
+  WRITTEN_START,
+  YES_NO_QUESTIONS,
+  YES_NO_START,
+} from '@/lib/questions'
 import { cn } from '@/lib/utils'
 import { TopBar } from './step-shell'
 
@@ -14,24 +23,41 @@ type Props = {
   onBack: () => void
 }
 
-function EditButton({ onClick, label }: { onClick: () => void; label: string }) {
+function Item({
+  question,
+  onEdit,
+  children,
+}: {
+  question: string
+  onEdit: () => void
+  children: React.ReactNode
+}) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`Edit ${label}`}
-      className="flex h-8 shrink-0 items-center gap-1 rounded-full border px-3 text-xs font-medium text-accent transition-colors hover:border-accent hover:text-foreground"
-    >
-      <PencilLine className="size-3.5" aria-hidden="true" />
-      Edit
-    </button>
+    <li className="flex flex-col gap-3 rounded-xl border border-accent bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-medium leading-relaxed text-foreground">{question}</p>
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={`Edit answer to: ${question}`}
+          className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-accent/50 px-3 text-xs font-medium text-accent transition-colors hover:border-accent hover:text-foreground"
+        >
+          <PencilLine className="size-3.5" aria-hidden="true" />
+          Edit
+        </button>
+      </div>
+      {children}
+    </li>
   )
+}
+
+function AnswerText({ text }: { text: string }) {
+  return <p className="whitespace-pre-wrap text-sm leading-relaxed text-blush">{text.trim()}</p>
 }
 
 export function Summary({ answers, onEdit, onHome, onBack }: Props) {
   const [copied, setCopied] = useState(false)
   const [pdfBusy, setPdfBusy] = useState(false)
-  const [pdfError, setPdfError] = useState(false)
 
   const handleCopy = async () => {
     const ok = await copyToClipboard(buildPlainText(answers))
@@ -43,11 +69,10 @@ export function Summary({ answers, onEdit, onHome, onBack }: Props) {
 
   const handlePdf = async () => {
     setPdfBusy(true)
-    setPdfError(false)
     try {
       await downloadPdf(answers)
     } catch {
-      setPdfError(true)
+      printFallback()
     } finally {
       setPdfBusy(false)
     }
@@ -56,83 +81,55 @@ export function Summary({ answers, onEdit, onHome, onBack }: Props) {
   return (
     <main className="flex min-h-dvh flex-col items-center px-4 py-5">
       <div className="flex w-full max-w-md flex-col gap-6 animate-in fade-in duration-500">
-        <TopBar onBack={onBack} onHome={onHome} />
+        <div className="print:hidden">
+          <TopBar onBack={onBack} onHome={onHome} />
+        </div>
 
-        <h1 className="font-serif text-3xl font-medium text-balance">
-          Summary <span aria-hidden="true">🧸</span>
-        </h1>
-
-        <div className="flex items-start gap-3 rounded-xl border border-accent/40 bg-primary/10 p-4">
-          <FileText className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
-          <p className="text-sm leading-relaxed text-blush">
-            Download your answers as a PDF and send the PDF directly.
+        <div className="flex flex-col gap-3">
+          <p className="font-serif text-2xl font-medium leading-snug text-balance text-foreground">
+            Thank you for taking the time to answer this, Liya. I don&apos;t hold anything against you at all, and
+            I genuinely wish you well.
+          </p>
+          <p className="rounded-xl border border-accent bg-card p-4 text-sm leading-relaxed text-blush">
+            Please download your answers as a PDF and send it to me.
           </p>
         </div>
 
-        <section aria-labelledby="part-1" className="flex flex-col gap-3">
-          <h2 id="part-1" className="text-sm font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-            Yes / No questions
-          </h2>
-          <ol className="flex flex-col gap-3">
-            {YES_NO_QUESTIONS.map((q, i) => {
-              const a = answers.yesNo[i]
-              return (
-                <li key={i} className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-medium leading-relaxed text-foreground">
-                      <span className="text-accent">{i + 1}.</span> {q}
-                    </p>
-                    <EditButton onClick={() => onEdit(i)} label={`question ${i + 1}`} />
-                  </div>
+        <ol className="flex flex-col gap-3">
+          {WARMUP_QUESTIONS.map((q, i) => (
+            <Item key={`w-${i}`} question={q} onEdit={() => onEdit(i)}>
+              <AnswerText text={answers.warmup[i]} />
+            </Item>
+          ))}
+          {YES_NO_QUESTIONS.map((q, i) => {
+            const a = answers.yesNo[i]
+            return (
+              <Item key={`q-${i}`} question={`Q${i + 1}: ${q}`} onEdit={() => onEdit(YES_NO_START + i)}>
+                {a.choice && (
                   <span
                     className={cn(
                       'w-fit rounded-full px-3 py-1 text-xs font-semibold',
                       a.choice === 'yes' ? 'bg-primary text-primary-foreground' : 'border border-accent text-blush',
                     )}
                   >
-                    {a.choice === 'yes' ? 'Yes' : a.choice === 'no' ? 'No' : 'Not answered'}
+                    {a.choice === 'yes' ? 'Yes' : 'No'}
                   </span>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                    {a.explanation.trim() || 'No explanation yet.'}
-                  </p>
-                </li>
-              )
-            })}
-          </ol>
-        </section>
+                )}
+                <AnswerText text={a.explanation} />
+              </Item>
+            )
+          })}
+          {WRITTEN_QUESTIONS.map((q, i) => (
+            <Item key={`r-${i}`} question={q} onEdit={() => onEdit(WRITTEN_START + i)}>
+              <AnswerText text={answers.written[i]} />
+            </Item>
+          ))}
+          <Item question={FINAL_QUESTION} onEdit={() => onEdit(FINAL_STEP)}>
+            <AnswerText text={answers.finalMessage} />
+          </Item>
+        </ol>
 
-        <section aria-labelledby="part-2" className="flex flex-col gap-3">
-          <h2 id="part-2" className="text-sm font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-            In your own words
-          </h2>
-          <ol className="flex flex-col gap-3">
-            {WRITTEN_QUESTIONS.map((q, i) => (
-              <li key={i} className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-sm font-medium leading-relaxed text-foreground">{q}</p>
-                  <EditButton onClick={() => onEdit(YES_NO_COUNT + i)} label={`written answer ${i + 1}`} />
-                </div>
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                  {answers.written[i].trim() || 'Not answered yet.'}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section aria-labelledby="part-3" className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="part-3" className="text-sm font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-              Final message
-            </h2>
-            <EditButton onClick={() => onEdit(FINAL_STEP)} label="final message" />
-          </div>
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-            {answers.finalMessage.trim() || 'No final message.'}
-          </p>
-        </section>
-
-        <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t bg-background/95 px-4 pt-4 pb-5 backdrop-blur">
+        <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-accent/30 bg-background/95 px-4 pt-4 pb-5 backdrop-blur print:hidden">
           <button
             type="button"
             onClick={handlePdf}
@@ -149,16 +146,11 @@ export function Summary({ answers, onEdit, onHome, onBack }: Props) {
           <button
             type="button"
             onClick={handleCopy}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full border text-sm font-medium text-blush transition-colors hover:border-accent hover:text-foreground"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-accent text-sm font-medium text-blush transition-colors hover:text-foreground"
           >
             {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
             <span aria-live="polite">{copied ? 'Copied' : 'Copy text'}</span>
           </button>
-          {pdfError && (
-            <p role="alert" className="text-center text-xs text-accent">
-              {"Couldn't create the PDF. Try again, or use Copy text instead."}
-            </p>
-          )}
         </div>
       </div>
     </main>

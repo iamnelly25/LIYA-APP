@@ -10,16 +10,16 @@
 :root {
   --background: #0b0b0d;
   --foreground: #ffffff;
-  --card: #151318;
+  --card: #180d12;
   --card-foreground: #ffffff;
-  --popover: #151318;
+  --popover: #180d12;
   --popover-foreground: #ffffff;
   --primary: #e11d48;
   --primary-foreground: #ffffff;
   --secondary: #1d1a20;
   --secondary-foreground: #ffc2d1;
   --muted: #1d1a20;
-  --muted-foreground: #c4adb5;
+  --muted-foreground: #ffc2d1;
   --accent: #ff8fa3;
   --accent-foreground: #0b0b0d;
   --blush: #ffc2d1;

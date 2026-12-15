@@ -1,20 +1,30 @@
-import { type Answers, WRITTEN_QUESTIONS, YES_NO_QUESTIONS } from './questions'
+import { type Answers, FINAL_QUESTION, WARMUP_QUESTIONS, WRITTEN_QUESTIONS, YES_NO_QUESTIONS } from './questions'
 
-const formatChoice = (c: 'yes' | 'no' | null) => (c === 'yes' ? 'Yes' : c === 'no' ? 'No' : '\u2014')
+const formatChoice = (c: 'yes' | 'no' | null) => (c === 'yes' ? 'Yes' : c === 'no' ? 'No' : '')
+
+type Entry = { question: string; choice?: string; answer: string }
+
+function entries(answers: Answers): Entry[] {
+  return [
+    ...WARMUP_QUESTIONS.map((q, i) => ({ question: q, answer: answers.warmup[i].trim() })),
+    ...YES_NO_QUESTIONS.map((q, i) => ({
+      question: `Q${i + 1}: ${q}`,
+      choice: formatChoice(answers.yesNo[i].choice),
+      answer: answers.yesNo[i].explanation.trim(),
+    })),
+    ...WRITTEN_QUESTIONS.map((q, i) => ({ question: q, answer: answers.written[i].trim() })),
+    { question: FINAL_QUESTION, answer: answers.finalMessage.trim() },
+  ]
+}
 
 export function buildPlainText(answers: Answers): string {
   const lines: string[] = ['For Liya', '']
-  lines.push('PART 1: YES / NO QUESTIONS', '')
-  YES_NO_QUESTIONS.forEach((q, i) => {
-    const a = answers.yesNo[i]
-    lines.push(`${i + 1}. ${q}`, `Answer: ${formatChoice(a.choice)}`, `Explanation: ${a.explanation.trim()}`, '')
-  })
-  lines.push('PART 2: IN YOUR OWN WORDS', '')
-  WRITTEN_QUESTIONS.forEach((q, i) => {
-    lines.push(`${String.fromCharCode(65 + i)}. ${q}`, answers.written[i].trim(), '')
-  })
-  lines.push('FINAL MESSAGE', answers.finalMessage.trim() || '(none)')
-  return lines.join('\n')
+  for (const e of entries(answers)) {
+    lines.push(e.question)
+    if (e.choice) lines.push(e.choice)
+    lines.push(e.answer, '')
+  }
+  return lines.join('\n').trimEnd()
 }
 
 export async function downloadPdf(answers: Answers) {
@@ -26,13 +36,6 @@ export async function downloadPdf(answers: Answers) {
   const width = pageW - margin * 2
   let y = margin
 
-  const ensure = (h: number) => {
-    if (y + h > pageH - margin) {
-      doc.addPage()
-      y = margin
-    }
-  }
-
   const write = (
     text: string,
     opts: { size?: number; bold?: boolean; color?: [number, number, number]; gap?: number } = {},
@@ -43,53 +46,38 @@ export async function downloadPdf(answers: Answers) {
     doc.setTextColor(...(opts.color ?? [30, 30, 34]))
     const lineH = size * 1.45
     for (const line of doc.splitTextToSize(text, width) as string[]) {
-      ensure(lineH)
+      if (y + lineH > pageH - margin) {
+        doc.addPage()
+        y = margin
+      }
       doc.text(line, margin, y + size)
       y += lineH
     }
     y += opts.gap ?? 0
   }
 
-  const rule = () => {
-    ensure(16)
-    doc.setDrawColor(255, 194, 209)
-    doc.setLineWidth(0.8)
-    doc.line(margin, y + 6, pageW - margin, y + 6)
-    y += 18
-  }
-
   const rose: [number, number, number] = [225, 29, 72]
-  const muted: [number, number, number] = [110, 96, 102]
 
-  write('For Liya', { size: 24, bold: true, color: rose, gap: 6 })
-  rule()
-
-  write('Part 1 \u2014 Yes / No questions', { size: 14, bold: true, color: rose, gap: 8 })
-  YES_NO_QUESTIONS.forEach((q, i) => {
-    const a = answers.yesNo[i]
-    write(`${i + 1}. ${q}`, { bold: true, gap: 4 })
-    write(`Answer: ${formatChoice(a.choice)}`, { color: rose, bold: true, gap: 2 })
-    write(a.explanation.trim(), { gap: 12 })
-  })
-  rule()
-
-  write('Part 2 \u2014 In your own words', { size: 14, bold: true, color: rose, gap: 8 })
-  WRITTEN_QUESTIONS.forEach((q, i) => {
-    write(`${String.fromCharCode(65 + i)}. ${q}`, { bold: true, gap: 4 })
-    write(answers.written[i].trim(), { gap: 12 })
-  })
-  rule()
-
-  write('Final message', { size: 14, bold: true, color: rose, gap: 6 })
-  write(answers.finalMessage.trim() || '(none)')
-
-  const filename = 'For-Liya-answers.pdf'
-  try {
-    doc.save(filename)
-  } catch {
-    const url = URL.createObjectURL(doc.output('blob'))
-    window.open(url, '_blank')
+  write('For Liya', { size: 24, bold: true, color: rose, gap: 14 })
+  for (const e of entries(answers)) {
+    write(e.question, { bold: true, gap: 4 })
+    if (e.choice) write(e.choice, { bold: true, color: rose, gap: 2 })
+    write(e.answer, { gap: 14 })
   }
+
+  const blob = doc.output('blob')
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'For-Liya.pdf'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10000)
+}
+
+export function printFallback() {
+  window.print()
 }
 
 export async function copyToClipboard(text: string): Promise<boolean> {

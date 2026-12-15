@@ -1,9 +1,17 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { type Answers, type Choice, emptyAnswers, SUMMARY_STEP, YES_NO_COUNT, WRITTEN_COUNT } from './questions'
+import {
+  type Answers,
+  type Choice,
+  emptyAnswers,
+  SUMMARY_STEP,
+  WARMUP_COUNT,
+  WRITTEN_COUNT,
+  YES_NO_COUNT,
+} from './questions'
 
-const STORAGE_KEY = 'for-liya:v1'
+const STORAGE_KEY = 'for-liya:v2'
 
 type Persisted = { answers: Answers; step: number; started: boolean }
 
@@ -11,6 +19,8 @@ function isValid(data: unknown): data is Persisted {
   if (!data || typeof data !== 'object') return false
   const d = data as Persisted
   return (
+    Array.isArray(d.answers?.warmup) &&
+    d.answers.warmup.length === WARMUP_COUNT &&
     Array.isArray(d.answers?.yesNo) &&
     d.answers.yesNo.length === YES_NO_COUNT &&
     Array.isArray(d.answers?.written) &&
@@ -48,6 +58,10 @@ export function useLiyaState() {
     } catch {}
   }, [answers, step, started, hydrated])
 
+  const setWarmup = useCallback((index: number, value: string) => {
+    setAnswers((prev) => ({ ...prev, warmup: prev.warmup.map((w, i) => (i === index ? value : w)) }))
+  }, [])
+
   const setChoice = useCallback((index: number, choice: Choice) => {
     setAnswers((prev) => ({
       ...prev,
@@ -70,12 +84,6 @@ export function useLiyaState() {
     setAnswers((prev) => ({ ...prev, finalMessage }))
   }, [])
 
-  const reset = useCallback(() => {
-    setAnswers(emptyAnswers())
-    setStep(0)
-    setStarted(false)
-  }, [])
-
   return {
     answers,
     step,
@@ -83,10 +91,10 @@ export function useLiyaState() {
     started,
     setStarted,
     hydrated,
+    setWarmup,
     setChoice,
     setExplanation,
     setWritten,
     setFinalMessage,
-    reset,
   }
 }
